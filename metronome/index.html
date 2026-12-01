@@ -892,8 +892,11 @@ const TS = {
   '4/4':{beats:4,compound:false}, '3/4':{beats:3,compound:false}, '2/4':{beats:2,compound:false},
   '6/8':{beats:2,compound:true}, '12/8':{beats:4,compound:true}
 };
-const SUBS_SIMPLE = [[1,'4분'],[2,'8분'],[4,'16분'],[3,'셋잇단']];
-const SUBS_COMP = [[1,'점4분'],[3,'8분'],[6,'16분']];
+// 셔플: 셋잇단 세 칸 중 가운데(「티」)를 비우고 「원·타」만 울린다. 저장값 SHUF, 실제 칸 수는 3
+const SHUF = 32;
+const SUBS_SIMPLE = [[1,'4분'],[2,'8분'],[4,'16분'],[3,'셋잇단'],[SHUF,'셔플']];
+const SUBS_COMP = [[1,'점4분'],[3,'8분'],[6,'16분'],[SHUF,'셔플']];
+const subSteps = c => c===SHUF ? 3 : c;
 const subsFor = ts => TS[ts]?.compound ? SUBS_COMP : SUBS_SIMPLE;
 const fixSub = (ts,sub) => subsFor(ts).some(([n])=>n===sub) ? sub : (TS[ts]?.compound ? 3 : 2);
 
@@ -1627,7 +1630,9 @@ function tempoNow(song){
   const f = clamp(+settings().ritAmount || 0.6, 0.3, 0.95);
   return base * (1 - (1-f) * r.x);
 }
-function subOf(song){ return fixSub(song.ts, song.sub); }
+function subOf(song){ return subSteps(fixSub(song.ts, song.sub)); }   // 한 박의 칸 수
+function subCode(song){ return fixSub(song.ts, song.sub); }           // 저장값(셔플은 SHUF)
+const silentStep = (song, s) => s===1 && subCode(song)===SHUF;
 
 let starting=false;
 async function startPlay(){
@@ -1717,7 +1722,7 @@ function scheduleStep(song, t){
     if(isDown){ buf = st.accent ? set.acc : set.beat; g = st.accent ? st.accVol : st.beatVol; }
     else if(isBeat){ buf = set.beat; g = st.beatVol; }
     else { buf = set.sub; g = st.subVol; }
-    playBuf(buf, t, g, clickBus);
+    if(!silentStep(song, P.s)) playBuf(buf, t, g, clickBus);
   }
   // count-in: the "One, Two" slot of the first count bar carries the first part's name instead
   let nameSlot = 0;
@@ -1983,7 +1988,7 @@ function renderSong(){
   // segments
   const ts = s ? s.ts : '4/4';
   $('#segTs').innerHTML = Object.keys(TS).map(k=>`<button data-ts="${k}" aria-pressed="${k===ts}">${k}</button>`).join('');
-  const sub = s ? subOf(s) : 2;
+  const sub = s ? subCode(s) : 2;
   $('#segSub').innerHTML = subsFor(ts).map(([n,l])=>`<button data-sub="${n}" aria-pressed="${n===sub}">${l}</button>`).join('');
   const ci = s ? (s.countIn|0) : 0;
   $('#segCount').innerHTML = [0,1,2].map(n=>`<button data-count="${n}" aria-pressed="${n===ci}">${n ? n+'마디' : '없음'}</button>`).join('');
@@ -3057,6 +3062,7 @@ function previewBar(){
   const st=settings(), set=BUF[st.sound]||BUF.wood, song=curSong();
   const ts = TS[song?.ts] || TS['4/4'], sub = song ? subOf(song) : 2, beat = 60/100, t0 = ctx.currentTime+0.06;
   for(let b=0;b<ts.beats;b++) for(let k=0;k<sub;k++){
+    if(song && silentStep(song, k)) continue;
     const t = t0 + (b + k/sub)*beat;
     if(b===0 && k===0) playBuf(st.accent?set.acc:set.beat, t, st.accent?st.accVol:st.beatVol, clickBus);
     else if(k===0) playBuf(set.beat, t, st.beatVol, clickBus);
