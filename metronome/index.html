@@ -1724,18 +1724,15 @@ function scheduleStep(song, t){
     else { buf = set.sub; g = st.subVol; }
     if(!silentStep(song, P.s)) playBuf(buf, t, g, clickBus);
   }
-  // count-in: the "One, Two" slot of the first count bar carries the first part's name instead
+  // 카운트인 1마디: 앞 박에 첫 파트 이름, 나머지 박에 숫자
+  // 2마디: 두 마디 모두 1 2 3 4, 첫 마디 1박에 파트 이름을 숫자와 겹쳐 부름
   let nameSlot = 0;
   if(inCount && P.countBar===0 && st.guide!=='off' && P.mode==='form' && P.secs[P.si]){
-    nameSlot = (P.countTotal===2 && ts.beats===4) ? 4 : (ts.beats===2 && P.countTotal===1 ? 1 : 2);
-    if(isBeat && P.b===0) cue(P.secs[P.si], t, nameSlot*beatDur);
+    const slot = ts.beats===2 ? 1 : 2;
+    if(P.countTotal===1) nameSlot = slot;
+    if(isBeat && P.b===0) cue(P.secs[P.si], t, slot*beatDur);
   }
-  if(inCount && isBeat && st.countVoice && P.b >= nameSlot){
-    let n = null;
-    if(P.countTotal===2 && P.countBar===0 && ts.beats===4){ n = P.b===0 ? 1 : P.b===2 ? 2 : null; }
-    else n = P.b+1;
-    if(n) sayCount(n, t, beatDur, song);
-  }
+  if(inCount && isBeat && st.countVoice && P.b >= nameSlot) sayCount(P.b+1, t, beatDur, song);
   if(rit && isBeat && st.guide!=='off'){
     sayCount(P.b+1, t, beatDur, song);
   }
