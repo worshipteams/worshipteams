@@ -13,6 +13,7 @@ on:
 
 jobs:
   ping:
+    name: ping ${{ matrix.name }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -21,17 +22,17 @@ jobs:
           - name: worship-team
             url: https://mohlaubqhmdkdbarboxm.supabase.co
             key: sb_publishable_M7kYivBsBMSTN1iR41toqw_C9NTrx1-
-            table: devotions
+            path: rpc/keep_alive   # anon 조회 권한이 막혀 있어 전용 함수 호출
           - name: geonkal
             url: https://hqkevnklspswfcsroxxp.supabase.co
             key: sb_publishable_h_GHfbrdW7T2K968k-VVHA_rRGtjDna
-            table: metronome_docs
+            path: metronome_docs?select=*&limit=1
     steps:
       - name: Ping ${{ matrix.name }}
         run: |
           for i in 1 2 3; do
             code=$(curl -s -o /dev/null -w "%{http_code}" \
-              "${{ matrix.url }}/rest/v1/${{ matrix.table }}?select=*&limit=1" \
+              "${{ matrix.url }}/rest/v1/${{ matrix.path }}" \
               -H "apikey: ${{ matrix.key }}" \
               -H "Authorization: Bearer ${{ matrix.key }}")
             echo "${{ matrix.name }} → HTTP $code"
