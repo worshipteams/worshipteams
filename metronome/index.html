@@ -287,16 +287,17 @@ button[disabled]{cursor:default}
 .quick{display:flex;flex-direction:column;gap:8px}
 .quick-s{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tog .ls{display:none}
-/* 송폼·가이드 음성: 연주 중에 자주 누르므로 큰 버튼 두 개를 나란히 둔다 */
-.bigtogs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bigtog{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;min-height:66px;padding:10px 14px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1.5px var(--line-2);text-align:left;color:var(--muted);transition:background .15s, box-shadow .15s}
-.bigtog .bt{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bigtog b{font-size:16px;font-weight:800;color:var(--fg);letter-spacing:-.01em}
-.bigtog em{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line-2)}
-.bigtog small{font-size:12px;font-weight:600;line-height:1.3}
-.bigtog[aria-pressed="true"]{background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent)}
+/* 송폼·가이드 음성: 보통 같이 켜고 끄므로 큰 버튼 하나로 묶는다(연주 중 한 번에 누르기 쉽게) */
+.bigtogs{display:grid;grid-template-columns:1fr;gap:8px}
+.bigtog{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;min-height:92px;padding:14px 18px;border-radius:20px;background:var(--surface);box-shadow:0 0 0 2px var(--line-2);text-align:left;color:var(--muted);transition:background .15s, box-shadow .15s, transform .08s;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.bigtog:active{transform:scale(.985)}
+.bigtog .bt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bigtog b{font-size:21px;font-weight:800;color:var(--fg);letter-spacing:-.01em;line-height:1.15}
+.bigtog em{font-style:normal;font-size:15px;font-weight:800;letter-spacing:.06em;padding:6px 14px;border-radius:999px;background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line-2);flex:0 0 auto}
+.bigtog small{font-size:13.5px;font-weight:600;line-height:1.3}
+.bigtog[aria-pressed="true"]{background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
 .bigtog[aria-pressed="true"] em{background:var(--accent);color:var(--accent-ink);box-shadow:none}
-.bigtog[aria-pressed="false"]{box-shadow:0 0 0 1.5px var(--danger)}
+.bigtog[aria-pressed="false"]{box-shadow:0 0 0 2px var(--danger)}
 .bigtog[aria-pressed="false"] em{color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
 .bigtog:disabled{opacity:.45;box-shadow:0 0 0 1px var(--line);background:var(--surface)}
 .bigtog:disabled em{display:none}
@@ -321,7 +322,7 @@ button[disabled]{cursor:default}
 .tbtn.tap{font-family:var(--display);font-size:20px;font-weight:800;color:var(--fg);letter-spacing:.08em;background:var(--surface-2)}
 .tbtn.tap small{font-family:var(--ui);font-size:11px;letter-spacing:0;color:var(--muted);font-weight:500}
 .tbtn.tap.hit{background:var(--accent-soft);color:var(--accent)}
-.play{height:60px;border-radius:17px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s, background .15s}
+.play{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;height:60px;border-radius:17px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s, background .15s}
 .play:active{transform:scale(.98)}
 .play svg{width:24px;height:24px}
 .play[data-on="true"]{background:var(--fg);color:var(--bg)}
@@ -574,9 +575,11 @@ body{background:var(--page-bg);background-color:var(--bg)}
   .now.compact .secname{font-size:clamp(28px, calc(100dvh * .045), 44px)}
   .quick{gap:6px;justify-content:stretch}
   .quick .bigtogs{grid-template-columns:1fr;gap:6px}
-  .quick .bigtog{min-height:50px;padding:7px 11px;border-radius:13px;gap:2px}
-  .quick .bigtog b{font-size:14.5px}
-  .quick .bigtog small{font-size:11px}
+  .quick .bigtog{min-height:84px;padding:10px 12px;border-radius:16px;gap:5px}
+  .quick .bigtog .bt{flex-wrap:wrap;gap:6px}
+  .quick .bigtog b{font-size:17px}
+  .quick .bigtog em{font-size:13px;padding:4px 11px}
+  .quick .bigtog small{font-size:11.5px}
   /* 좁은 칸: 클릭·깜빡임 스위치는 짧은 이름으로 한 줄에 */
   .quick .quick-s{grid-template-columns:1fr 1fr;gap:5px}
   .quick .tog .lf{display:none} .quick .tog .ls{display:inline}
@@ -603,7 +606,8 @@ body{background:var(--page-bg);background-color:var(--bg)}
   .play-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);
     grid-template-areas:"bar bar" "hud form" "hud now" "hud tog" "ink ink"}
   .hud{--dial:clamp(140px, 20vw, 200px);overflow:visible}
-  .quick .bigtogs, .quick .quick-s{grid-template-columns:1fr 1fr}
+  .quick .quick-s{grid-template-columns:1fr 1fr}
+  .quick .bigtog{min-height:76px}
   .quick .tog .lf{display:inline} .quick .tog .ls{display:none}
   .quick .tog{padding:6px 10px;gap:6px}
   #formPanel .formline{max-height:none}
@@ -691,8 +695,7 @@ body{background:var(--page-bg);background-color:var(--bg)}
       </div>
       <div class="quick">
         <div class="bigtogs">
-          <button class="bigtog" id="followBtn" aria-pressed="true"><span class="bt"><b>송폼</b><em>ON</em></span><small>파트 따라가는 중</small></button>
-          <button class="bigtog" id="voiceBtn" data-tog="voice" aria-pressed="true"><span class="bt"><b>가이드 음성</b><em>ON</em></span><small>카운트인·파트 안내</small></button>
+          <button class="bigtog" id="followBtn" aria-pressed="true"><span class="bt"><b>송폼 · 가이드</b><em>ON</em></span><small>파트 따라가며 음성 안내</small></button>
         </div>
         <div class="quick-s" id="quick"></div>
       </div>
@@ -1377,7 +1380,7 @@ function playsOf(song){
 }
 
 /* ---------- audio engine ---------- */
-let ctx=null, master=null, clickBus=null, voiceBus=null; const BUF={}; let voicesReady=null;
+let ctx=null, master=null, clickBus=null, voiceBus=null; const BUF={}; let voicesReady=null, voicesDone=false;
 function makeTone(parts, decay, dur, noise){
   const sr=ctx.sampleRate, n=Math.floor(sr*dur), b=ctx.createBuffer(1,n,sr), d=b.getChannelData(0); let peak=0;
   for(let i=0;i<n;i++){ const t=i/sr; let v=0; for(const [f,a] of parts) v+=a*Math.sin(2*Math.PI*f*t); v*=Math.exp(-t/decay);
@@ -1508,7 +1511,8 @@ function sayCount(n, t, beatDur, song){
 function playVoice(buf, t, cutAt){
   if(!buf) return;
   const off = (settings().voiceOffset||0)/1000;
-  const src = playBuf(buf, t - (buf.__pc||0) + off, 1, voiceBus);
+  // 바로 시작해서 박 지점 앞부분을 틀 시간이 없으면 그만큼 건너뛰고 튼다(첫 모음은 박에 맞음)
+  const src = playBuf(buf, t - (buf.__pc||0) + off, 1, voiceBus, 1, true);
   if(!src) return;
   VLIVE.add(src);
   if(cutAt){
@@ -1521,9 +1525,9 @@ function decode(ab){ return new Promise((res)=>{ try{ const p = ctx.decodeAudioD
 function ensureAudio(){
   if(!ctx){
     const AC = window.AudioContext || window.webkitAudioContext;
-    // 'balanced': 출력 버퍼를 조금 넉넉하게 잡아 기기가 바쁠 때 지직거림·끊김을 줄인다.
-    // 클릭은 모두 오디오 시계로 미리 예약하므로 버퍼가 커져도 간격은 그대로다.
-    try{ ctx = new AC({latencyHint:'balanced'}); }catch(e){ ctx = new AC(); }
+    // 'interactive': 출력 버퍼를 가장 작게 잡아 시작 버튼을 누른 뒤 첫 클릭이 바로 나오게 한다.
+    // 클릭은 모두 오디오 시계로 미리 예약하고 소리 그래프도 가벼워서 버퍼가 작아도 끊기지 않는다.
+    try{ ctx = new AC({latencyHint:'interactive'}); }catch(e){ ctx = new AC(); }
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     ctx.onstatechange = onCtxState;
     master = ctx.createGain();
@@ -1532,17 +1536,20 @@ function ensureAudio(){
     clickBus = ctx.createGain(); clickBus.connect(master);
     voiceBus = ctx.createGain(); voiceBus.connect(master);
     buildClicks();
-    voicesReady = loadVoices(voiceGender());
+    voicesReady = loadVoices(voiceGender()); voicesReady.then(ok=>{ voicesDone = !!ok; });
   }
   if(ctx.state!=='running') ctx.resume();
   clickBus.gain.value = settings().clickVol; voiceBus.gain.value = settings().voiceVol;
 }
 const live = new Set();
-function playBuf(buf, t, gain, bus, rate){
+function playBuf(buf, t, gain, bus, rate, skipLate){
   if(!buf) return;
+  const now = ctx.currentTime;
+  let skip = 0;
+  if(skipLate && t < now){ skip = (now - t) * (rate||1); if(skip >= buf.duration - 0.05) return; }
   const src = ctx.createBufferSource(); src.buffer = buf; if(rate && rate!==1) src.playbackRate.value = rate;
   const g = ctx.createGain(); g.gain.value = gain; src.connect(g); g.connect(bus); src.__g = g;
-  src.start(Math.max(t, ctx.currentTime)); live.add(src);
+  src.start(Math.max(t, now), skip); live.add(src);
   src.onended = ()=>{ live.delete(src); VLIVE.delete(src); try{ src.disconnect(); g.disconnect(); }catch(e){} };
   return src;
 }
@@ -1638,11 +1645,16 @@ let starting=false;
 async function startPlay(){
   let song = curSong();
   if(!song){ S.meta.cur.free = true; markDirty('meta'); renderPlay(); song = curSong(); }
-  if(starting) return;
+  if(starting || P.playing) return;
   ensureAudio();
-  starting=true;
-  try{ await Promise.race([voicesReady, new Promise(r=>setTimeout(r,1500))]); } finally { starting=false; }
-  if(P.playing || curSong()?.id!==song.id) return; // 설정이 덧씌워진 곡은 매번 새 객체라 id로 비교한다
+  // 카운트인에서 숫자를 불러야 하는데 음성 파일이 아직 없을 때만 잠깐 기다린다.
+  // 카운트인 없이 바로 들어갈 때는 기다리지 않는다(누른 순간이 1박)
+  const vst = settings(), countVoiced = (song.countIn|0)>0 && vst.countVoice && !formOff(song.id);
+  if(countVoiced && !voicesDone){
+    starting=true;
+    try{ await Promise.race([voicesReady, new Promise(r=>setTimeout(r,1500))]); } finally { starting=false; }
+    if(P.playing || curSong()?.id!==song.id) return; // 설정이 덧씌워진 곡은 매번 새 객체라 id로 비교한다
+  }
   if(settings().guide==='ko' && 'speechSynthesis' in window){ try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u);}catch(e){} }
   P.songId = song.id; P.listId = S.meta.cur.list;
   P.secs = parseForm(song.form).items;
@@ -1652,12 +1664,13 @@ async function startPlay(){
   P.resume = null; P.enterAt = null; P.offFrom = P.mode==='free' && P.secs.length ? P.si-1 : null;
   P.bis=0; P.b=0; P.s=0; P.freeBar=0; P.queued=null; P.cuedNext=null; P.ending=false; P.events=[]; P.loopN=1;
   P.countTotal = clamp(song.countIn|0,0,2); P.countLeft = P.countTotal; P.countBar=0;
-  P.nextT = ctx.currentTime + 0.3; P.playing = true; P.skipped = 0;
+  // 첫 칸 예약 시각: 카운트인 숫자 음성이 있으면 단어 앞부분을 틀 여유(0.3초), 없으면 바로(25ms)
+  P.nextT = ctx.currentTime + (P.countTotal>0 && countVoiced ? 0.3 : 0.025); P.playing = true; P.skipped = 0;
   startKeepAlive(); clock.start(); tick();
   requestWake(); renderTransport(); renderForm(); rafLoop();
 }
 function stopPlay(){
-  P.playing=false; clock.stop(); stopKeepAlive();
+  P.playing=false; clock.stop(); if(!(document.visibilityState==='visible' && currentView==='play')) stopKeepAlive();
   live.forEach(s=>{ try{s.stop();}catch(e){} }); live.clear();
   timeouts.forEach(clearTimeout); timeouts.clear();
   try{ speechSynthesis.cancel(); }catch(e){}
@@ -1712,7 +1725,10 @@ function tick(){
   }
 }
 function scheduleStep(song, t){
-  const st = settings(); const ts = {...(TS[song.ts] || TS['4/4']), beats: curBeats(song)}; const sub = subOf(song);
+  let st = settings();
+  // 「송폼 · 가이드」 OFF: 음성 없이 클릭만
+  if(formOff(P.songId)) st = {...st, guide:'off', countVoice:false};
+  const ts = {...(TS[song.ts] || TS['4/4']), beats: curBeats(song)}; const sub = subOf(song);
   const isBeat = P.s===0, isDown = isBeat && P.b===0, inCount = P.countLeft>0;
   const tempo = tempoNow(song), beatDur = 60/tempo;
   const rit = !inCount && ritInfo(song);
@@ -1813,11 +1829,13 @@ function toggleFollow(){
     formOffSong = id;
     if(P.playing && (P.mode==='form' || P.resume || P.enterAt!=null)){
       if(P.mode==='form') P.offFrom = P.si;
-      P.mode='free'; P.freeBar=0; P.queued=null; P.cuedNext=null; P.resume=null; P.enterAt=null; P.ending=false; hushVoices();
+      P.mode='free'; P.freeBar=0; P.queued=null; P.cuedNext=null; P.resume=null; P.enterAt=null; P.ending=false;
     }
-    toast('송폼을 껐습니다 · 클릭만 계속 나옵니다');
+    hushVoices();
+    toast('송폼·가이드 음성을 껐습니다 · 클릭만 나옵니다');
   } else {
     formOffSong = null;
+    toast(voiceOn(settings()) ? '송폼·가이드 음성을 켰습니다' : '송폼을 켰습니다 · 가이드 음성은 설정에서 꺼 둔 상태');
     if(P.playing && P.secs.length){
       if(P.countLeft>0){ P.mode='form'; P.resume=null; }
       else if(P.mode==='free'){ resumeForm(clamp((P.offFrom==null ? -1 : P.offFrom)+1, 0, P.secs.length-1)); return; }
@@ -1940,7 +1958,7 @@ function setFlash(){ const f=$('#flash'); f.style.opacity=0; }
 async function requestWake(){ try{ if('wakeLock' in navigator){ P.wake = await navigator.wakeLock.request('screen'); } }catch(e){ P.wake=null; } }
 function releaseWake(){ try{ P.wake && P.wake.release(); }catch(e){} P.wake=null; }
 document.addEventListener('visibilitychange', ()=>{
-  if(!P.playing) return;
+  if(!P.playing){ if(document.visibilityState==='hidden') stopKeepAlive(); return; }
   if(document.visibilityState==='visible'){ requestWake(); if(ctx && ctx.state!=='running'){ try{ ctx.resume(); }catch(e){} } }
   tick(); // 뒤로 갈 때는 바로 1.5초 앞까지 예약해 둔다
 });
@@ -2087,11 +2105,15 @@ function renderFollow(s){
   const fb = $('#followBtn'); $('#repeatBtn').style.display = has ? '' : 'none';
   $('#formHint').style.display = has ? '' : 'none';
   const nx = P.offFrom==null ? 0 : P.offFrom+1, ns = P.secs[clamp(nx,0,Math.max(0,P.secs.length-1))];
-  fb.disabled = !has; fb.setAttribute('aria-pressed', String(has && !off));
-  fb.innerHTML = `<span class="bt"><b>송폼</b><em>${off?'OFF':'ON'}</em></span><small>${!has ? '송폼 없는 곡' : off ? (P.playing && ns ? `클릭만 · 누르면 ${esc(ns.ab)}로` : '클릭만 나옵니다') : '파트 따라가는 중'}</small>`;
-  fb.title = has ? (off ? '송폼 켜기 (F)' : '송폼 끄기 (F)') : '';
+  const st = settings(), vset = voiceOn(st);
+  fb.disabled = !id; fb.setAttribute('aria-pressed', String(!!id && !off));
+  const sub = off ? (has && P.playing && ns ? `클릭만 · 누르면 ${esc(ns.ab)}로 돌아갑니다` : '음성 없이 클릭만 나옵니다')
+    : !vset ? (has ? '파트 따라가는 중 · 음성은 설정에서 꺼 둠' : '송폼 없는 곡 · 음성은 설정에서 꺼 둠')
+    : has ? '파트 따라가며 음성 안내' : '송폼 없는 곡 · 카운트인 음성';
+  fb.innerHTML = `<span class="bt"><b>송폼 · 가이드</b><em>${off?'OFF':'ON'}</em></span><small>${sub}</small>`;
+  fb.title = off ? '송폼·가이드 음성 켜기 (F)' : '송폼·가이드 음성 끄기 (F)';
   $('#formHint').textContent = !off ? '블록을 누르면 그 파트부터 시작합니다. 연주 중에 누르면 다음 파트로 예약됩니다.'
-    : P.playing ? `송폼을 껐습니다. 클릭만 계속 나옵니다. 돌아갈 파트를 누르면 그 파트 두 마디 전 1박으로 들어가 이름·카운트 뒤 이어 갑니다.${ns?` 「송폼」 버튼을 누르면 ${ns.en}로 돌아갑니다.`:''}`
+    : P.playing ? `송폼을 껐습니다. 클릭만 계속 나옵니다. 돌아갈 파트를 누르면 그 파트 두 마디 전 1박으로 들어가 이름·카운트 뒤 이어 갑니다.${ns?` 「송폼 · 가이드」 버튼을 누르면 ${ns.en}로 돌아갑니다.`:''}`
     : '송폼을 껐습니다. 시작하면 카운트인 뒤 클릭만 계속 나옵니다.';
 }
 function updateFormProgress(ev){
@@ -2114,9 +2136,7 @@ function renderQuick(){
   const st = settings();
   const items = [['click','클릭 소리','클릭'],['flash','화면 깜빡임','깜빡임']];
   $('#quick').innerHTML = items.map(([k,l,sh])=>`<button class="tog" data-tog="${k}" aria-pressed="${!!st[k]}" title="${l}"><span class="lf">${l}</span><span class="ls">${sh}</span><i></i></button>`).join('');
-  const von = voiceOn(st), vb = $('#voiceBtn');
-  vb.setAttribute('aria-pressed', String(von));
-  vb.innerHTML = `<span class="bt"><b>가이드 음성</b><em>${von?'ON':'OFF'}</em></span><small>${von ? '카운트인·파트 안내' : '음성 없이 클릭만'}</small>`;
+  if(typeof renderFollow==='function') try{ renderFollow(P.playing ? songOf(P.songId, P.listId) : curSong()); }catch(e){}
 }
 function renderTransport(){
   const b=$('#playBtn'); b.dataset.on = P.playing;
@@ -2189,6 +2209,7 @@ function tap(){
 let currentView='play';
 function showView(v){
   currentView=v;
+  if(v!=='play' && !P.playing) stopKeepAlive();
   ['play','lists','library'].forEach(k=>{ $('#v-'+k).hidden = k!==v; $('#tab-'+k).setAttribute('aria-selected', k===v); });
   if(v==='lists') renderLists(); if(v==='library') renderLibrary(); if(v==='play') renderPlay();
   try{ history.replaceState(null,'', v==='play' ? location.pathname+location.search : '#'+v); }catch(e){}
@@ -3028,7 +3049,7 @@ function renderSettings(){
     </div>
     <div class="set-h">음성 안내</div>
     <div class="set-group">
-      <div class="set-row"><span>가이드 음성<small>카운트인과 다음 파트 이름(두 마디 전 끝)·큐를 불러 줍니다. 연주 화면의 「가이드 음성」 버튼과 같습니다. 한국어 파트 안내는 기기 음성이라 조금 늦을 수 있습니다.</small></span>${seg('guide',[['en','영어'],['ko','한국어'],['off','끄기']])}</div>
+      <div class="set-row"><span>가이드 음성<small>카운트인과 다음 파트 이름(두 마디 전 끝)·큐를 불러 줍니다. 끄기로 두면 늘 꺼집니다. 연주 화면의 「송폼 · 가이드」 버튼은 지금 곡만 잠깐 끄고 켭니다. 한국어 파트 안내는 기기 음성이라 조금 늦을 수 있습니다.</small></span>${seg('guide',[['en','영어'],['ko','한국어'],['off','끄기']])}</div>
       <div class="set-row"><span>안내 목소리<small>영어 파트 안내와 카운트(One, Two…)에 쓰는 목소리입니다. 고르면 지금 곡 템포로 미리 들려 드립니다.</small></span>${seg('voiceGender',[['m','남성'],['f','여성']])}</div>
       <div class="set-row"><span>말 빠르기<small>템포에 맞춤: 느린 곡은 여유 있게, 빠른 곡은 빠르게 읽습니다. 음 높이는 그대로입니다.</small></span>${seg('voicePace',[['auto','템포에 맞춤'],['fast','늘 빠르게']])}</div>
       <div class="set-row"><span>마지막 마디 카운트<small>파트가 바뀌기 직전 마디를 One, Two, Three, Four로 셉니다.</small></span>${seg('guideCount',[['true','켜기'],['false','끄기']])}</div>
@@ -3100,7 +3121,29 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; cle
 
 /* ---------- events ---------- */
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.view==='lists') openListId=null; showView(b.dataset.view); }));
-$('#playBtn').addEventListener('click', ()=> P.playing ? stopPlay() : startPlay());
+// 시작·정지는 손가락이 닿는 순간(pointerdown) 바로. 떼는 순간(click)까지 기다리면 50~150ms 늦어진다.
+// 이어서 오는 click은 무시하되, 아이폰처럼 첫 터치에서 오디오가 아직 잠겨 있으면 그때 깨운다. 키보드(Enter)는 click으로 그대로
+let playDownAt = 0;
+$('#playBtn').addEventListener('pointerdown', e=>{
+  if(e.pointerType==='mouse' && e.button!==0) return;
+  e.preventDefault(); playDownAt = performance.now();
+  P.playing ? stopPlay() : startPlay();
+});
+$('#playBtn').addEventListener('pointercancel', ()=>{ playDownAt = 0; });
+$('#playBtn').addEventListener('click', ()=>{
+  if(playDownAt && performance.now() - playDownAt < 4000){ playDownAt = 0; if(ctx && ctx.state!=='running'){ try{ ctx.resume(); }catch(e){} } return; }
+  playDownAt = 0; P.playing ? stopPlay() : startPlay();
+});
+// 연주 화면에서 아무 데나 처음 만지면 오디오를 미리 깨우고 음성 파일을 읽어 둔다 → 시작 버튼을 누르면 바로 첫 클릭.
+// 무음 신호도 흘려 블루투스·일부 안드로이드가 출력을 재워 첫 클릭이 잘리는 일을 막는다
+function warmAudio(e){
+  if(currentView!=='play' || document.visibilityState!=='visible') return;
+  if(e && e.target && e.target.closest && e.target.closest('#playBtn') && e.type==='pointerdown') return;
+  ensureAudio(); if(!ctx) return;
+  if(ctx.state==='running'){ startKeepAlive(); return; }
+  try{ const r = ctx.resume(); if(r && r.then) r.then(()=>{ if(currentView==='play' && ctx.state==='running') startKeepAlive(); }, ()=>{}); }catch(err){}
+}
+['pointerup','touchend','keydown'].forEach(ev=>document.addEventListener(ev, warmAudio, {capture:true, passive:true}));
 $('#prevSong').addEventListener('click', ()=>stepSong(-1));
 $('#nextSong').addEventListener('click', ()=>stepSong(1));
 $('#tapBtn').addEventListener('pointerdown', e=>{ e.preventDefault(); tap(); });
