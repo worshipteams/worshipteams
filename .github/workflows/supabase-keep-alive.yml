@@ -1,15 +1,19 @@
-# Supabase 무료 플랜은 7일 동안 DB 활동이 적으면 프로젝트를 일시정지한다.
-# 3일마다 두 프로젝트에 가벼운 조회 요청을 보내 정지를 막는다.
+# Supabase 무료 플랜은 일주일 동안 DB 활동이 적으면 프로젝트를 일시정지한다.
+# 공식 안내 기준은 "지난 일주일 동안 매일 몇 번씩 DB 요청이 있는 정도"라서
+# 3일마다 한 번 조회하던 방식으로는 부족했다 (2026-12 worship-team 정지).
+# → 하루 두 번, worship-team은 실제로 행을 갱신하는 쓰기 요청을 보낸다.
 # - worship-team (찬양팀 앱, 루트 index.html)
 # - geonkal      (드러머트로놈, metronome/index.html)
 # 아래 키는 앱 HTML에 이미 공개된 publishable 키라 그대로 적어도 안전하다.
+# 참고: 저장소에 60일 넘게 커밋이 없으면 GitHub이 예약 실행을 꺼 버린다.
 
 name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: "17 0 */3 * *"   # 3일마다 09:17 (KST)
-  workflow_dispatch:          # Actions 탭에서 수동 실행 가능
+    - cron: "17 0 * * *"    # 매일 09:17 (KST)
+    - cron: "47 11 * * *"   # 매일 20:47 (KST)
+  workflow_dispatch:         # Actions 탭에서 수동 실행 가능
 
 jobs:
   ping:
@@ -22,22 +26,26 @@ jobs:
           - name: worship-team
             url: https://mohlaubqhmdkdbarboxm.supabase.co
             key: sb_publishable_M7kYivBsBMSTN1iR41toqw_C9NTrx1-
-            path: rpc/keep_alive   # anon 조회 권한이 막혀 있어 전용 함수 호출
+            method: POST
+            path: rpc/keep_alive   # keep_alive 테이블의 시각을 갱신하는 쓰기 함수
           - name: geonkal
             url: https://hqkevnklspswfcsroxxp.supabase.co
             key: sb_publishable_h_GHfbrdW7T2K968k-VVHA_rRGtjDna
+            method: GET
             path: metronome_docs?select=*&limit=1
     steps:
       - name: Ping ${{ matrix.name }}
         run: |
           for i in 1 2 3; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" \
+            code=$(curl -s -o /tmp/body -w "%{http_code}" -X ${{ matrix.method }} \
               "${{ matrix.url }}/rest/v1/${{ matrix.path }}" \
               -H "apikey: ${{ matrix.key }}" \
-              -H "Authorization: Bearer ${{ matrix.key }}")
-            echo "${{ matrix.name }} → HTTP $code"
+              -H "Authorization: Bearer ${{ matrix.key }}" \
+              -H "Content-Type: application/json" \
+              $([ "${{ matrix.method }}" = "POST" ] && echo "-d {}"))
+            echo "${{ matrix.name }} → HTTP $code $(head -c 200 /tmp/body)"
             case "$code" in 2*) exit 0 ;; esac
             sleep 20
           done
-          echo "::error::${{ matrix.name }} 조회 실패 (일시정지됐거나 키·테이블이 바뀌었을 수 있음)"
+          echo "::error::${{ matrix.name }} 요청 실패 (일시정지됐거나 키·함수가 바뀌었을 수 있음)"
           exit 1
