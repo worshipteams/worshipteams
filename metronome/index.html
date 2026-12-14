@@ -1392,6 +1392,17 @@ function synth(fn, dur, noFade){
   for(let i=0;i<n;i++){ let v=fn(i/sr); if(i<sr*0.0008) v*=i/(sr*0.0008); if(!noFade && i>n-sr*0.004) v*=(n-i)/(sr*0.004); d[i]=v; peak=Math.max(peak,Math.abs(v)); }
   if(peak) for(let i=0;i<n;i++) d[i]=d[i]/peak*0.9; return b;
 }
+// 클릭을 크게 들리게: 첫 순간(최고점)은 그대로 두고 뒤따르는 울림을 끌어올린다.
+// 최고점은 이미 소리 한계 근처라 더 못 올리므로, 울림을 a만큼 덜 줄어들게 해서(최대 G배) 체감 크기를 4~5dB 키운다.
+function dense(b, a, G){
+  const d=b.getChannelData(0), sr=b.sampleRate, n=d.length, rc=Math.exp(-1/(sr*0.003)), fo=Math.floor(sr*0.006);
+  let pk=0, env=0, p2=0;
+  for(let i=0;i<n;i++) pk=Math.max(pk,Math.abs(d[i]));
+  if(!pk) return b;
+  for(let i=0;i<n;i++){ const x=Math.abs(d[i]); env = x>env ? x : env*rc;
+    d[i] *= Math.min(G, Math.pow(Math.max(env,1e-6)/pk, -a)); if(i>n-fo) d[i]*=(n-i)/fo; p2=Math.max(p2,Math.abs(d[i])); }
+  for(let i=0;i<n;i++) d[i]=d[i]/p2*0.98; return b;
+}
 function buildClicks(){
   BUF.wood = { acc: makeTone([[1680,1],[3350,.35]],.028,.09,.6), beat: makeTone([[1150,1],[2600,.28]],.026,.09,.5), sub: makeTone([[820,1],[1900,.2]],.018,.06,.3) };
   BUF.beep = { acc: makeTone([[1760,1]],.045,.08,0), beat: makeTone([[1320,1]],.04,.08,0), sub: makeTone([[880,1]],.025,.05,0) };
@@ -1416,6 +1427,8 @@ function buildClicks(){
       return (Math.sin(ph) + 0.12*Math.sin(2*ph) + 0.03*Math.sin(3*ph)) * e; }, dur);
     const d = b.getChannelData(0); for(let i=0;i<d.length;i++) d[i] *= lvl; return b; };
   BUF.digital = { acc: dig(1760, .008, .024, .1, DIG_LVL.acc), beat: dig(1175, .007, .02, .09, DIG_LVL.beat), sub: dig(1175, .004, .012, .05, DIG_LVL.sub) };
+  for(const k of ['wood','beep','blip','digital']) for(const t of ['acc','beat','sub']) dense(BUF[k][t], 0.55, 4);
+  for(const t of ['acc','beat','sub']) dense(BUF.classic[t], 0.3, 2);   // 클래식은 첫 박 종소리 꼬리가 길어 약하게
   BUF.chime = makeTone([[988,1],[1480,.6]],.12,.35,0);
 }
 // voice clips ship as raw 16-bit PCM: no codec padding, sample-exact on every device
@@ -1530,17 +1543,29 @@ function ensureAudio(){
     try{ ctx = new AC({latencyHint:'interactive'}); }catch(e){ ctx = new AC(); }
     try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
     ctx.onstatechange = onCtxState;
+    // 출력: master → 리미터(−2dB) → 부드러운 천장(0.8 넘으면 0.99 아래로 둥글게) → 스피커. 소리가 커져도 깨지지 않게 한다
     master = ctx.createGain();
-    try{ const lim = ctx.createDynamicsCompressor(); lim.threshold.value=-3; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.002; lim.release.value=0.08; master.connect(lim); lim.connect(ctx.destination); }
-    catch(e){ master.connect(ctx.destination); }
+    let out = ctx.destination;
+    try{ const sc = ctx.createWaveShaper(), N = 2048, cv = new Float32Array(N);
+      for(let i=0;i<N;i++){ const x=i/(N-1)*2-1, ax=Math.abs(x); cv[i]=Math.sign(x)*(ax<=.8 ? ax : .8+.19*Math.tanh((ax-.8)/.19)); }
+      sc.curve = cv; sc.connect(ctx.destination); out = sc; }catch(e){}
+    try{ const lim = ctx.createDynamicsCompressor(); lim.threshold.value=-2; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=0.001; lim.release.value=0.06; master.connect(lim); lim.connect(out); }
+    catch(e){ master.connect(out); }
     clickBus = ctx.createGain(); clickBus.connect(master);
-    voiceBus = ctx.createGain(); voiceBus.connect(master);
+    // 음성: 작은 소리를 끌어올리는 압축 + 2.4배 → 기본 볼륨에서 약 4dB 크게
+    voiceBus = ctx.createGain();
+    try{ const vc = ctx.createDynamicsCompressor(); vc.threshold.value=-24; vc.knee.value=6; vc.ratio.value=4; vc.attack.value=0.003; vc.release.value=0.12;
+      const mk = ctx.createGain(); mk.gain.value = 2.4; voiceBus.connect(vc); vc.connect(mk); mk.connect(master); }
+    catch(e){ voiceBus.connect(master); }
     buildClicks();
     voicesReady = loadVoices(voiceGender()); voicesReady.then(ok=>{ voicesDone = !!ok; });
   }
   if(ctx.state!=='running') ctx.resume();
-  clickBus.gain.value = settings().clickVol; voiceBus.gain.value = settings().voiceVol;
+  applyVol();
 }
+// 클릭 버스는 설정값의 1.2배: 기본(80%)에서 첫 박이 리미터 바로 아래에 오도록 맞춤(강약 차이 유지)
+const CLICK_BOOST = 1.2;
+function applyVol(){ if(clickBus) clickBus.gain.value = settings().clickVol*CLICK_BOOST; if(voiceBus) voiceBus.gain.value = settings().voiceVol; }
 const live = new Set();
 function playBuf(buf, t, gain, bus, rate, skipLate){
   if(!buf) return;
@@ -1578,7 +1603,7 @@ function speak(text, t, lang){
   if(!('speechSynthesis' in window)) return false;
   const ms = Math.max(0, (t - ctx.currentTime) * 1000 - 120);
   const id = setTimeout(()=>{ timeouts.delete(id); try{
-    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 1.1; u.volume = settings().voiceVol;
+    const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 1.1; u.volume = Math.min(1, settings().voiceVol);
     if(/^ko/.test(lang)){ const v=koVoice(); if(v) u.voice=v; }
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }catch(e){} }, ms);
@@ -3054,7 +3079,7 @@ function renderSettings(){
       <div class="set-row"><span>말 빠르기<small>템포에 맞춤: 느린 곡은 여유 있게, 빠른 곡은 빠르게 읽습니다. 음 높이는 그대로입니다.</small></span>${seg('voicePace',[['auto','템포에 맞춤'],['fast','늘 빠르게']])}</div>
       <div class="set-row"><span>마지막 마디 카운트<small>파트가 바뀌기 직전 마디를 One, Two, Three, Four로 셉니다.</small></span>${seg('guideCount',[['true','켜기'],['false','끄기']])}</div>
       <div class="set-row"><span>음성 타이밍 미세 조정<small id="voffTxt">${off===0?'기본값':(off>0?'+':'')+off+'ms ('+(off>0?'늦게':'빠르게')+')'}</small></span><input id="vOff" type="range" min="-80" max="80" step="5" value="${off}"></div>
-      <div class="set-row"><label for="volVoice">음성 볼륨</label><input id="volVoice" type="range" min="0" max="1" step="0.05" value="${st.voiceVol}"></div>
+      <div class="set-row"><label for="volVoice">음성 볼륨</label><input id="volVoice" type="range" min="0" max="1.5" step="0.05" value="${st.voiceVol}"></div>
     </div>
     <div class="set-h">클릭</div>
     <div class="set-group">
@@ -3062,7 +3087,7 @@ function renderSettings(){
       <div class="set-row"><span>리타르 감속 정도<small>[Rit] 구간 마지막 박의 템포입니다.</small></span>${seg('ritAmount',[['0.75','조금 (75%)'],['0.6','보통 (60%)'],['0.45','많이 (45%)']])}</div>
       <div class="set-row"><span>첫 박 강조</span>${seg('accent',[['true','켜기'],['false','끄기']])}</div>
       <div class="set-row"><span>송폼이 끝나면</span>${seg('endMode',[['stop','멈춤'],['free','계속 클릭']])}</div>
-      <div class="set-row"><label for="volClick">클릭 전체 볼륨</label><input id="volClick" type="range" min="0" max="1" step="0.05" value="${st.clickVol}"></div>
+      <div class="set-row"><label for="volClick">클릭 전체 볼륨</label><input id="volClick" type="range" min="0" max="1.5" step="0.05" value="${st.clickVol}"></div>
       <div class="set-row"><span>강약 음량<small>손을 떼면 지금 곡의 박자·분할로 한 마디를 들려 줍니다.</small></span></div>
       ${[['accVol','첫 박 (강)'],['beatVol','박'],['subVol','분할 (약)']].map(([k,l])=>`<div class="set-row sub-row"><label for="v_${k}">${l} <small class="num" id="t_${k}" style="display:inline">${Math.round(st[k]*100)}%</small></label><input id="v_${k}" data-vol="${k}" type="range" min="0" max="1.5" step="0.05" value="${st[k]}"></div>`).join('')}
     </div>
@@ -3239,10 +3264,10 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('input', e=>{
   const id=e.target.id;
-  if(id==='volClick'){ settings().clickVol=+e.target.value; if(clickBus) clickBus.gain.value=settings().clickVol; markDirty('meta'); }
+  if(id==='volClick'){ settings().clickVol=+e.target.value; applyVol(); markDirty('meta'); }
   if(id==='vOff'){ const v=+e.target.value; settings().voiceOffset=v; $('#voffTxt').textContent = v===0?'기본값':(v>0?'+':'')+v+'ms ('+(v>0?'늦게':'빠르게')+')'; markDirty('meta'); }
   if(e.target.dataset && e.target.dataset.vol){ const k=e.target.dataset.vol; settings()[k]=+e.target.value; $('#t_'+k).textContent=Math.round(settings()[k]*100)+'%'; markDirty('meta'); }
-  if(id==='volVoice'){ settings().voiceVol=+e.target.value; if(voiceBus) voiceBus.gain.value=settings().voiceVol; markDirty('meta'); }
+  if(id==='volVoice'){ settings().voiceVol=+e.target.value; applyVol(); markDirty('meta'); }
   if(id==='fForm' || id==='fBpm' || id==='fTs') renderEditorPreview();
   const ds = e.target.dataset || {};
   if(ds.fblabel!=null){ const b=FB[+ds.fblabel]; if(b){ b.label=cleanLabel(e.target.value); const row=e.target.closest('.fb-row'); if(row) row.style.setProperty('--sc', scv(parseLabel(b.label||'?').k)); fbSync(); } }
